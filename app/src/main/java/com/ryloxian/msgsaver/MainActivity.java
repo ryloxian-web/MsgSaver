@@ -39,4 +39,13 @@ public class MainActivity extends Activity {
     protected void onResume() { super.onResume(); load(); }
 
     void load() {
-        List<String> lines = new ArrayList
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(
+                openFileInput("msgs.txt"), StandardCharsets.UTF_8))) {
+            String s;
+            while ((s = r.readLine()) != null) lines.add(s);
+        } catch (Exception e) { }
+        Collections.reverse(lines);
+        tv.setText(lines.isEmpty() ? "Abhi koi message nahi." : String.join("\n\n", lines));
+    }
+}
