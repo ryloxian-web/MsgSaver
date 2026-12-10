@@ -25,13 +25,27 @@ public class MsgListener extends NotificationListenerService {
         CharSequence t = ex.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence m = ex.getCharSequence(Notification.EXTRA_TEXT);
         if (t == null || m == null) return;
-        String line = app + " | " + t + ": " + m.toString().replace("\n", " ");
-        if (seen.contains(line)) return;
-        seen.add(line);
-        if (seen.size() > 300) seen.remove(seen.iterator().next());
+        String sender = t.toString();
+        String text = m.toString().replace("\n", " ").replace("|~|", " ");
+
+        String lower = text.toLowerCase();
+        String icon = "";
+        if (lower.contains("photo")) icon = "📷 ";
+        else if (lower.contains("video")) icon = "🎥 ";
+        else if (lower.contains("voice message") || lower.contains("audio")) icon = "🎤 ";
+        else if (lower.contains("sticker")) icon = "🧩 ";
+        else if (lower.contains("document")) icon = "📄 ";
+        else if (lower.contains("gif")) icon = "🎞 ";
+        text = icon + text;
+
+        String key = app + sender + text;
+        if (seen.contains(key)) return;
+        seen.add(key);
+        if (seen.size() > 500) seen.remove(seen.iterator().next());
         String time = new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date());
+        String line = time + "|~|" + app + "|~|" + sender + "|~|" + text;
         try (FileOutputStream f = openFileOutput("msgs.txt", MODE_APPEND)) {
-            f.write((time + "  " + line + "\n").getBytes(StandardCharsets.UTF_8));
+            f.write((line + "\n").getBytes(StandardCharsets.UTF_8));
         } catch (Exception e) { }
     }
 }
